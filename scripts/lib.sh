@@ -107,9 +107,14 @@ retry() {
 fetch() {
 	local url=$1 dest=$2
 	info "fetching ${url}"
-	retry 4 curl -fsSL --connect-timeout 30 --retry 3 --retry-delay 3 -o "$dest" "$url" \
-		|| die "failed to download ${url}"
+	rm -f "$dest"
+	retry 5 curl -fL --connect-timeout 30 --retry 5 --retry-delay 5 \
+		--retry-all-errors -C - --speed-time 120 --speed-limit 1024 \
+		-o "$dest" "$url" || die "failed to download ${url}"
 	[ -s "$dest" ] || die "downloaded file is empty: ${url}"
+	case "$dest" in
+		*.tar.gz|*.tgz) gzip -t "$dest" 2>/dev/null || die "corrupt gzip: ${url} ($(stat -c%s "$dest" 2>/dev/null) bytes)" ;;
+	esac
 }
 
 # fetch_stdout URL -- print a URL's body, retrying. Used for small text files.
