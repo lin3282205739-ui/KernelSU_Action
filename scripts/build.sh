@@ -105,7 +105,8 @@ make_args() {
 
 build_kernel() {
 	group "Building kernel"
-	export PATH="${CLANG_PATH:-}:${PATH}"
+	# [patched] include GCC bin so clang can find x24(CROSS_COMPILE)elfedit and the Android assembler
+	export PATH="${CLANG_PATH:-}:${GCC_64:+$(dirname "${GCC_64#CROSS_COMPILE=}")}:${GCC_32:+$(dirname "${GCC_32#CROSS_COMPILE_ARM32=}")}:${PATH}"
 	export KBUILD_BUILD_HOST=${KBUILD_BUILD_HOST:-Github-Action}
 	export KBUILD_BUILD_USER=${KBUILD_BUILD_USER:-kernelsu-action}
 
